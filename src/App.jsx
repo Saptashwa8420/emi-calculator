@@ -1,122 +1,77 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { calculateEmi } from "./emi";
+import { validate } from "./validate";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2,
+});
+
+export default function App() {
+  const [form, setForm] = useState({
+    amount: "",
+    rate: "",
+    tenure: "",
+    unit: "years",
+  });
+
+  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const errors = validate(form);
+  const touched = Object.values(form).some((v) => v !== "");
+  const isValid = Object.keys(errors).length === 0;
+
+  let result = null;
+  if (isValid) {
+    const months = form.unit === "years" ? +form.tenure * 12 : +form.tenure;
+    result = calculateEmi(+form.amount, +form.rate, months);
+  }
+
+  const field = (name, label, placeholder) => (
+    <div className="field">
+      <label htmlFor={name}>{label}</label>
+      <input
+        id={name}
+        name={name}
+        value={form[name]}
+        onChange={update}
+        placeholder={placeholder}
+        inputMode="decimal"
+        aria-invalid={touched && !!errors[name]}
+      />
+      {touched && errors[name] && (
+        <span className="error" role="alert">
+          {errors[name]}
+        </span>
+      )}
+    </div>
+  );
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="card">
+      <h1>Loan EMI Calculator</h1>
+      {field("amount", "Loan amount (₹)", "e.g. 1000000")}
+      {field("rate", "Interest rate (% per year)", "e.g. 10")}
+      {field("tenure", "Tenure", "e.g. 10")}
+      <select
+        name="unit"
+        value={form.unit}
+        onChange={update}
+        aria-label="Tenure unit"
+      >
+        <option value="years">Years</option>
+        <option value="months">Months</option>
+      </select>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {result && (
+        <section className="result" aria-live="polite">
+          <p>Monthly EMI: <strong>{inr.format(result.emi)}</strong></p>
+          <p>Total interest: <strong>{inr.format(result.totalInterest)}</strong></p>
+          <p>Total payment: <strong>{inr.format(result.totalPayment)}</strong></p>
+        </section>
+      )}
+    </main>
+  );
 }
-
-export default App
