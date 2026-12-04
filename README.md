@@ -1,16 +1,42 @@
-# React + Vite
+# Loan EMI Calculator
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small React web app that calculates the monthly EMI and total interest for a loan.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+    npm install
+    npm run dev
+    npm test
 
-## React Compiler
+## Formula
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+EMI = P × r × (1+r)^n / ((1+r)^n − 1)
 
-## Expanding the Oxlint configuration
+- P = loan amount
+- r = annual rate / 12 / 100 (monthly rate)
+- n = tenure in months
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+At 0% interest the formula would divide by zero, so EMI = P / n.
+
+## Validation rules
+
+- Amount: digits only, ₹1,000 to ₹10,00,00,000
+- Rate: 0 to 50%, decimals allowed
+- Tenure: whole number, 1 to 360 months (30 years)
+- Rejects empty, negative, text and exponent input such as 1e5
+
+I chose these limits to match typical real-world loans and to catch typing mistakes. The minimum amount of ₹1,000 and maximum of ₹10 crore cover small personal loans up to large home loans, and anything outside that range is more likely a typo (like an extra zero). The rate is capped at 50% because rates above that are unrealistic and would usually mean a wrong entry, while 0% is allowed for interest-free loans. Tenure is limited to 360 months (30 years) because that is the longest common home-loan term in India, and it must be a whole number because EMIs are paid in whole months.
+
+## Design decisions
+
+- Calculation (emi.js) and validation (validate.js) are plain functions with no React, so they are easy to unit test.
+- Rounding happens only when displaying, to avoid accumulated error.
+- Results show only when all inputs are valid.
+
+## Assumptions
+
+Monthly compounding, reducing-balance method, no processing fees or taxes.
+
+## With more time
+
+Amortization table, a chart of principal vs interest, sliders.
