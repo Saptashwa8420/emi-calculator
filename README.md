@@ -1,4 +1,5 @@
 # Loan EMI Calculator
+![EMI calculator screenshot](screenshot.png)
 
 A small React web app that calculates the monthly EMI and total interest for a loan.
 
@@ -7,6 +8,8 @@ A small React web app that calculates the monthly EMI and total interest for a l
     npm install
     npm run dev
     npm test
+
+`npm test` runs 12 unit tests covering the EMI maths and the validation rules.
 
 ## Formula
 
@@ -17,6 +20,10 @@ EMI = P × r × (1+r)^n / ((1+r)^n − 1)
 - n = tenure in months
 
 At 0% interest the formula would divide by zero, so EMI = P / n.
+
+## Example
+
+₹10,00,000 at 10% for 10 years gives an EMI of about ₹13,215.07 and total interest of about ₹5,85,808.
 
 ## Validation rules
 
